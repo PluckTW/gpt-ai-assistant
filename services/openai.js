@@ -14,7 +14,8 @@ export const IMAGE_SIZE_256 = '256x256';
 export const IMAGE_SIZE_512 = '512x512';
 export const IMAGE_SIZE_1024 = '1024x1024';
 
-export const MODEL_GPT_3_5_TURBO = 'gpt-3.5-turbo';
+export const MODEL_GPT_6_LUNA = 'gpt-6-luna';
+export const REASONING_EFFORT_NONE = 'none';
 export const MODEL_WHISPER_1 = 'whisper-1';
 
 const client = axios.create({
@@ -37,41 +38,18 @@ client.interceptors.response.use(handleFulfilled, (err) => {
   return handleRejected(err);
 });
 
+const isLunaModel = (model) => String(model).includes(MODEL_GPT_6_LUNA);
+
+// Chat Completions only. Legacy params (max_tokens, temperature, penalties, stop) are omitted.
 const createChatCompletion = ({
   model = config.OPENAI_COMPLETION_MODEL,
   messages,
-  temperature = config.OPENAI_COMPLETION_TEMPERATURE,
-  maxTokens = config.OPENAI_COMPLETION_MAX_TOKENS,
-  frequencyPenalty = config.OPENAI_COMPLETION_FREQUENCY_PENALTY,
-  presencePenalty = config.OPENAI_COMPLETION_PRESENCE_PENALTY,
+  maxCompletionTokens = config.OPENAI_COMPLETION_MAX_TOKENS,
 }) => client.post('/v1/chat/completions', {
   model,
   messages,
-  temperature,
-  max_tokens: maxTokens,
-  frequency_penalty: frequencyPenalty,
-  presence_penalty: presencePenalty,
-});
-
-const createTextCompletion = ({
-  model = config.OPENAI_COMPLETION_MODEL,
-  prompt,
-  temperature = config.OPENAI_COMPLETION_TEMPERATURE,
-  maxTokens = config.OPENAI_COMPLETION_MAX_TOKENS,
-  frequencyPenalty = config.OPENAI_COMPLETION_FREQUENCY_PENALTY,
-  presencePenalty = config.OPENAI_COMPLETION_PRESENCE_PENALTY,
-  stop = [
-    ` ${ROLE_AI}:`,
-    ` ${ROLE_HUMAN}:`,
-  ],
-}) => client.post('/v1/completions', {
-  model,
-  prompt,
-  temperature,
-  max_tokens: maxTokens,
-  frequency_penalty: frequencyPenalty,
-  presence_penalty: presencePenalty,
-  stop,
+  max_completion_tokens: maxCompletionTokens,
+  ...(isLunaModel(model) ? { reasoning_effort: REASONING_EFFORT_NONE } : {}),
 });
 
 const createImage = ({
@@ -99,7 +77,6 @@ const createAudioTranscriptions = ({
 
 export {
   createChatCompletion,
-  createTextCompletion,
   createImage,
   createAudioTranscriptions,
 };

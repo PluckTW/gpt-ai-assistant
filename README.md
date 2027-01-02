@@ -18,6 +18,17 @@ GPT AI Assistant is an application that is implemented using the OpenAI API and 
 - <a href="https://memochou1993.github.io/gpt-ai-assistant-docs/" target="_blank">中文</a>
 - <a href="https://memochou1993.github.io/gpt-ai-assistant-docs/en" target="_blank">English</a>
 
+## Model migration (`gpt-6-luna`)
+
+The default `OPENAI_COMPLETION_MODEL` is now `gpt-6-luna`, called only through Chat Completions (`/v1/chat/completions`) with `messages`, `max_completion_tokens` and, for Luna models, `reasoning_effort: "none"`. The legacy `/v1/completions` path and the `max_tokens`, `temperature`, `frequency_penalty`, `presence_penalty` and `stop` parameters are no longer sent.
+
+Migration for existing deployments:
+
+- If your environment sets `OPENAI_COMPLETION_MODEL` (e.g. `gpt-3.5-turbo`), that override still wins. Remove it to use Luna.
+- `OPENAI_COMPLETION_TEMPERATURE`, `OPENAI_COMPLETION_FREQUENCY_PENALTY` and `OPENAI_COMPLETION_PRESENCE_PENALTY` are ignored; delete them.
+- `OPENAI_COMPLETION_MAX_TOKENS` now maps to `max_completion_tokens` (default 160). Truncated replies (`finish_reason: length`) still offer the "continue" action.
+- Non-Luna model overrides use the same payload without `reasoning_effort`. Text-completion-only models are no longer supported.
+
 ## Credits
 
 - [jayer95](https://github.com/jayer95) - Debugging and testing
